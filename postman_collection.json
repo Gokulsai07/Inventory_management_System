@@ -1,0 +1,254 @@
+{
+  "info": {
+    "name": "Lab Asset Manager API",
+    "description": "Complete Postman collection for Lab Asset Manager Spring Boot API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api" },
+    { "key": "token",   "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "var res = pm.response.json();",
+            "pm.collectionVariables.set('token', res.token);"
+          ], "type": "text/javascript" }}],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"email\":\"admin@lab.com\",\"password\":\"admin123\"}" }
+          }
+        },
+        {
+          "name": "Register Admin",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/register",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"name\":\"New Admin\",\"email\":\"admin2@lab.com\",\"password\":\"password123\"}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Items (Inventory)",
+      "item": [
+        {
+          "name": "Get Items (Paginated)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/items?page=0&size=10&search=osc",
+              "query": [
+                {"key":"page","value":"0"},
+                {"key":"size","value":"10"},
+                {"key":"search","value":"osc"}
+              ]
+            },
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Get All Items (dropdown)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/items/all",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Create Item",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/items",
+            "header": [
+              {"key":"Content-Type","value":"application/json"},
+              {"key":"Authorization","value":"Bearer {{token}}"}
+            ],
+            "body": {"mode":"raw","raw":"{\"name\":\"Test Sensor\",\"code\":\"SEN-001\",\"category\":\"ELECTRONICS\",\"quantity\":10,\"threshold\":3}"}
+          }
+        },
+        {
+          "name": "Update Item",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/items/1",
+            "header": [
+              {"key":"Content-Type","value":"application/json"},
+              {"key":"Authorization","value":"Bearer {{token}}"}
+            ],
+            "body": {"mode":"raw","raw":"{\"name\":\"Updated Name\",\"code\":\"ELEC-001\",\"category\":\"ELECTRONICS\",\"quantity\":20,\"threshold\":5}"}
+          }
+        },
+        {
+          "name": "Delete Item",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/items/10",
+            "header": [{"key":"Authorization","value":"Bearer {{token}}"}]
+          }
+        },
+        {
+          "name": "Get Low Stock Items",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/items/low-stock",
+            "header": [{"key":"Authorization","value":"Bearer {{token}}"}]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/users",
+            "header": [
+              {"key":"Content-Type","value":"application/json"},
+              {"key":"Authorization","value":"Bearer {{token}}"}
+            ],
+            "body": {"mode":"raw","raw":"{\"name\":\"John Doe\",\"idNumber\":\"CS21001\",\"type\":\"STUDENT\",\"branch\":\"Computer Science\",\"mobile\":\"9876543210\",\"gender\":\"MALE\"}"}
+          }
+        },
+        {
+          "name": "Lookup User by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/users/lookup?idNumber=CS21001",
+            "header": [{"key":"Authorization","value":"Bearer {{token}}"}]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stock Entry",
+      "item": [
+        {
+          "name": "Create Stock Entry",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/stock",
+            "header": [{"key":"Authorization","value":"Bearer {{token}}"}],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {"key":"data","value":"{\"supplierName\":\"TechCorp\",\"companyName\":\"TechCorp Ltd\",\"billNumber\":\"\",\"suppliedDate\":\"2024-03-15\",\"quantitySupplied\":10,\"itemId\":1,\"remarks\":\"Regular restock\"}","type":"text"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Recent Entries",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/stock/recent",
+            "header": [{"key":"Authorization","value":"Bearer {{token}}"}]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Issues & Returns",
+      "item": [
+        {
+          "name": "Issue Item",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/issues",
+            "header": [
+              {"key":"Content-Type","value":"application/json"},
+              {"key":"Authorization","value":"Bearer {{token}}"}
+            ],
+            "body": {"mode":"raw","raw":"{\"itemId\":1,\"userId\":1,\"quantity\":2,\"returnType\":\"RETURNABLE\",\"issueDate\":\"2024-03-15\"}"}
+          }
+        },
+        {
+          "name": "Return Item",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/issues/1/return",
+            "header": [{"key":"Authorization","value":"Bearer {{token}}"}]
+          }
+        },
+        {
+          "name": "Get Pending Returns",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/issues/pending-returns",
+            "header": [{"key":"Authorization","value":"Bearer {{token}}"}]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Summary",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/dashboard/summary",
+            "header": [{"key":"Authorization","value":"Bearer {{token}}"}]
+          }
+        },
+        {
+          "name": "Reorder Items",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/dashboard/reorder",
+            "header": [{"key":"Authorization","value":"Bearer {{token}}"}]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Analytics",
+      "item": [
+        {
+          "name": "Most Issued Items",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/analytics/most-issued",
+            "header": [{"key":"Authorization","value":"Bearer {{token}}"}]
+          }
+        },
+        {
+          "name": "Usage by User Type",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/analytics/user-type",
+            "header": [{"key":"Authorization","value":"Bearer {{token}}"}]
+          }
+        },
+        {
+          "name": "Monthly Stock",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/analytics/monthly-stock",
+            "header": [{"key":"Authorization","value":"Bearer {{token}}"}]
+          }
+        },
+        {
+          "name": "Export CSV",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/analytics/export",
+            "header": [{"key":"Authorization","value":"Bearer {{token}}"}]
+          }
+        }
+      ]
+    }
+  ]
+}
